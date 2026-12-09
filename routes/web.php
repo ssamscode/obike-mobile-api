@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KatalogController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\MitraDashboardController;
 use App\Http\Controllers\MitraSepedaController;
@@ -39,7 +40,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:penyewa')->group(function () {
         Route::get('/penyewa/dashboard', [PenyewaDashboardController::class, 'index'])->name('penyewa.dashboard');
-        Route::get('/pelanggan/dashboard', fn () => redirect()->route('penyewa.dashboard'))->name('pelanggan.dashboard');
+        Route::get('/pelanggan/dashboard', fn() => redirect()->route('penyewa.dashboard'))->name('pelanggan.dashboard');
     });
 
     Route::middleware('role:mitra')->group(function () {
@@ -85,3 +86,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/avatar', [ProfileAvatarController::class, 'update'])->name('profile.avatar.update');
     Route::delete('/profile/avatar', [ProfileAvatarController::class, 'destroy'])->name('profile.avatar.destroy');
 });
+
+// Fallback penyaji file gambar storage untuk PHP built-in server (Windows)
+Route::get('/storage/{path}', [MediaController::class, 'show'])
+    ->where('path', '.*')
+    ->name('storage.media');

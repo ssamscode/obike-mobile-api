@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthApiController;
 use App\Http\Controllers\Api\V1\BookingApiController;
 use App\Http\Controllers\Api\V1\DashboardApiController;
 use App\Http\Controllers\Api\V1\SepedaApiController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MidtransController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // Public mobile standard pages
     Route::get('/splash-config', [AuthApiController::class, 'splashConfig'])->name('splash-config');
     Route::get('/about-developer', [AuthApiController::class, 'aboutDeveloper'])->name('about-developer');
+    Route::get('/media/{path}', [MediaController::class, 'show'])->where('path', '.*')->name('media.show');
 
     // Public catalog endpoints
     Route::get('/sepeda', [SepedaApiController::class, 'index'])->name('sepeda.index');
@@ -61,4 +63,15 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/bookings/{id}/complete', [BookingApiController::class, 'complete'])->whereNumber('id')->name('bookings.complete');
         });
     });
+    Route::get('/v1/media/{path}', function (string $path) {
+        $cleanPath = ltrim(preg_replace('#^storage/#', '', $path), '/');
+        $fullPath = storage_path('app/public/' . $cleanPath);
+
+        if (!file_exists($fullPath)) {
+            $fullPath = storage_path('app/' . $cleanPath);
+        }
+
+        abort_unless(file_exists($fullPath), 404);
+        return response()->file($fullPath);
+    })->where('path', '.*');
 });
